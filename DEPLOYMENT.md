@@ -9,10 +9,50 @@
 | **Public repository** | https://github.com/Mohasr/aurora-website (public, website-only) |
 | **Pages build type** | GitHub Actions workflow (`build_type: workflow`) |
 | **Deploy workflow** | `.github/workflows/deploy.yml` — *Deploy website to GitHub Pages* |
-| **Successful deployments** | Run [50078755973](https://github.com/Mohasr/aurora-website/actions/runs/50078755973) — initial site, commit `3596d08` (build 19s, deploy 14s) · Run [50079239396](https://github.com/Mohasr/aurora-website/actions/runs/50079239396) — deployment record, commit `6a605a8` |
+| **Successful deployments** | Run [50078755973](https://github.com/Mohasr/aurora-website/actions/runs/50078755973) — initial site, commit `3596d08` · Run [50079239396](https://github.com/Mohasr/aurora-website/actions/runs/50079239396) — deployment record, commit `6a605a8` · Run [50079771518](https://github.com/Mohasr/aurora-website/actions/runs/50079771518) — record update, commit `3f76768` · Run [50087526020](https://github.com/Mohasr/aurora-website/actions/runs/50087526020) — **premium refinement release**, commit `b9f4c23` (40s) |
+| **Refinement checkpoint** | Git tag `checkpoint-pre-refinement` → `3f76768` (the pre-refinement site, kept as a recoverable rollback point) |
 | **Deployed** | 2026-12-17 |
-| **Production build** | Vite 8.4.4 → `dist/` (2.1 MB total: 94 KB gzip JS, 10 KB gzip CSS, 15 WebP screenshots, 3 font subsets, icons + `og.png`) |
-| **Live audit** | `VERIFY_URL=https://mohasr.github.io/aurora-website/ npm run verify` → **71/71 checks passed** (run 2026-12-17 after the first deployment) |
+| **Production build** | Vite 8.4.4 → `dist/` (2.2 MB total: 99 KB gzip JS, 14 KB gzip CSS, 15 WebP screenshots, 3 font subsets, icons + `og.png`) |
+| **Live audit** | `VERIFY_URL=https://mohasr.github.io/aurora-website/ npm run verify` → **99/99 checks passed** on the refined deployment (commit `b9f4c23`; live `index.html`, JS and CSS SHA-256 verified identical to the local `dist/`) |
+| **Rollback target (pre-refinement)** | `git revert b9f4c23` or `git push --force origin 3f76768:main`, or re-run run `50079771518` |
+
+### Refinement release — what changed (commit `b9f4c23`)
+
+- **Hero**: a true centerpiece — the stage is now wider than the content column, framed with a
+  workspace-tinted glass rig over ambient light sampled from the active screenshot (the site echo
+  of the app's ADUI), pointer-driven tilt on fine pointers only, crossfading screenshots, a live
+  rotation progress rail, refined workspace switcher and caption, while the copy block was tightened
+  so the real app is visible in the first viewport on laptop, desktop and phone. The iris ornament
+  became a thin, masked lens with a slow rotation.
+- **About**: restructured around the product story — gold-ruled lead, four tinted "worlds" cards
+  (Games, Music, Podcasts, Book), a local-first statement card with `No account · No cloud · Plain
+  files`, three belief rows, and the stats band.
+- **Features**: replaced the uniform text bento with four alternating workspace chapters, each with
+  a large authentic screenshot (Library, full-screen player, Podcasts, built-in PDF reader), a note,
+  a kicker with workspace tint + step number, and three capability bullets; followed by three
+  system-level cards (Aurora Rewind, Make it yours, Speaks both directions) and the "Also inside"
+  chips.
+- **Gallery**: a deliberate 15-frame mosaic where the opening frame of Games, Music and Podcasts
+  spans two columns so six 3-column rows fill exactly (no orphan card, no stretched cards); filters
+  gained workspace dots; cards moved their tag onto the screenshot and clamp captions; mobile uses
+  a one-row snap-scrolling filter strip and a compact single-column card.
+- **Lightbox**: new top toolbar (tag, zero-padded counter, Zoom in/out, close), thumbnail rail with
+  roving focus, `Z` shortcut, double-click zoom, a pannable zoomed stage (1560 px wide on desktop,
+  1400 px on mobile, centred on open, reset on navigation) that stays inside the viewport on phones.
+- **Aurora Rewind**: staged as a product console with a view toolbar, tinted glow that follows the
+  active view, step counter, large crossfading screenshot and a detail card with previous/next
+  controls.
+- **Design philosophy**: "The system, up close" — typography specimens for Space Grotesk, Inter and
+  IBM Plex Sans Arabic, nine accent tiles, eight miniature template previews (OLED active) and an
+  SVG easing-curve graph next to the 220 ms token.
+- **Navigation & flow**: hairline section dividers, a reading-progress rail in the header, an
+  active-section pill, compact header, refined mobile sheet, brand mark in the final CTA and a
+  cropped outline wordmark closing the footer.
+- **Verification**: `scripts/verify-site.mjs` grew from 71 to **99 checks** — stage ambient/progress
+  /auto-rotation stop, chapter screenshots + bullets + tints, design system counts, Rewind arrows +
+  counter, lightbox thumbnails + zoom in/out + reset, mobile zoom containment, tablet 834 px layout,
+  header progress, reduced-motion stage behaviour.
+- **Docs**: `README.md` updated to describe the refined sections, check list and accessibility notes.
 
 The desktop app repository (`Mohasr/aurora-desktop`) remains **private** and untouched by this
 deployment. The public repository contains only the website source, the 15 PNG screenshot originals
@@ -119,3 +159,17 @@ The site is built for `https://mohasr.github.io/aurora-website/` (`base: '/auror
 - [x] Live URL returns 200 with all assets + `og.png`
 - [x] Live audit (`VERIFY_URL=… npm run verify`) → 71/71
 - [x] `Mohasr/aurora-desktop` still private
+
+### Refinement pass checklist (2026-12-17, later the same day)
+
+- [x] Full audit of the live site and source at desktop 1440, laptop 1280, tablet 834 and mobile 390 in English and Arabic
+- [x] Checkpoint tag `checkpoint-pre-refinement` pushed (`3f76768`) before changes
+- [x] Copy and interfaces extended in both languages (`worlds`, feature `chapters`, `extras`, lightbox zoom/thumb labels, Rewind prev/next, design specimens)
+- [x] Hero, About, Features, Gallery, Lightbox, Rewind, Design, Header, Final CTA and Footer refined; FAQ/Download/Roadmap kept with the shared style refresh
+- [x] Overflow sweep at 320–1920 px in English and Arabic — zero horizontal overflow
+- [x] `npm run build` clean; local `npm run verify` → **99/99**
+- [x] Public repository synced (`b9f4c23`, 16 files changed) with no `.demo`, `node_modules` or `dist` committed
+- [x] Pages workflow run `50087526020` succeeded; live `index.html`, JS and CSS hashes match local `dist/`
+- [x] Live audit on the public URL → **99/99** (desktop, tablet, mobile, Arabic, reduced motion, lightbox zoom, thumbnails)
+- [x] Live URL visually inspected from the deployed site (desktop + Arabic captures in `.demo/audit/live/`)
+- [x] `Mohasr/aurora-desktop` still private; desktop app `1.9.51` code untouched
