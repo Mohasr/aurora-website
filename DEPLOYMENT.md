@@ -9,7 +9,7 @@
 | **Public repository** | https://github.com/Mohasr/aurora-website (public, website-only) |
 | **Pages build type** | GitHub Actions workflow (`build_type: workflow`) |
 | **Deploy workflow** | `.github/workflows/deploy.yml` — *Deploy website to GitHub Pages* |
-| **First successful deployment** | Run [50078755973](https://github.com/Mohasr/aurora-website/actions/runs/50078755973) — build 19s, deploy 14s — commit `3596d08` |
+| **Successful deployments** | Run [50078755973](https://github.com/Mohasr/aurora-website/actions/runs/50078755973) — initial site, commit `3596d08` (build 19s, deploy 14s) · Run [50079239396](https://github.com/Mohasr/aurora-website/actions/runs/50079239396) — deployment record, commit `6a605a8` |
 | **Deployed** | 2026-12-17 |
 | **Production build** | Vite 8.4.4 → `dist/` (2.1 MB total: 94 KB gzip JS, 10 KB gzip CSS, 15 WebP screenshots, 3 font subsets, icons + `og.png`) |
 | **Live audit** | `VERIFY_URL=https://mohasr.github.io/aurora-website/ npm run verify` → **71/71 checks passed** (run 2026-12-17 after the first deployment) |
