@@ -29,6 +29,9 @@ export function DeepFeature() {
   const [active, setActive] = useState(0)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
+  const select = (next: number) => setActive((next + steps.length) % steps.length)
+  const step = (delta: number) => setActive((index) => (index + delta + steps.length) % steps.length)
+
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let next = index
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % steps.length
@@ -37,49 +40,84 @@ export function DeepFeature() {
     else if (event.key === 'End') next = steps.length - 1
     else return
     event.preventDefault()
-    setActive(next)
+    select(next)
     tabRefs.current[next]?.focus()
   }
 
   const current = steps[active]
   const tone = STEP_TONE[current.id] ?? 'gold'
+  const padded = (value: number) => String(value).padStart(2, '0')
 
   return (
     <section className="section deep" id="rewind" aria-labelledby="rewind-title">
       <div className="deep-bg" aria-hidden="true" />
       <div className="container deep-container">
         <SectionHead titleId="rewind-title" eyebrow={t.rewind.eyebrow} title={t.rewind.title} lead={t.rewind.lead} />
-        <Reveal delay={120}>
+
+        <Reveal delay={120} className="deep-meta">
           <p className="deep-chip">
             <Icon name="shield" size={15} />
             <span>{t.rewind.chip}</span>
           </p>
+          <p className="deep-count" aria-hidden="true">
+            <span>{padded(active + 1)}</span>
+            <i>/</i>
+            <span>{padded(steps.length)}</span>
+          </p>
         </Reveal>
 
-        <div className="deep-grid">
-          <div className="deep-left">
+        <Reveal delay={150} className={cx('rewind-shell', `tone-${tone}`)}>
+          <div className="rewind-toolbar">
             <div className="deep-tabs" role="tablist" aria-label={t.rewind.tabsAria}>
-              {steps.map((step, index) => (
+              {steps.map((item, index) => (
                 <button
-                  key={step.id}
+                  key={item.id}
                   ref={(el) => {
                     tabRefs.current[index] = el
                   }}
                   type="button"
                   role="tab"
-                  id={`rewind-tab-${step.id}`}
+                  id={`rewind-tab-${item.id}`}
                   aria-selected={index === active}
                   aria-controls="rewind-panel"
                   tabIndex={index === active ? 0 : -1}
                   className={cx('deep-tab', index === active && 'is-active')}
-                  onClick={() => setActive(index)}
+                  onClick={() => select(index)}
                   onKeyDown={(event) => onTabKey(event, index)}
                 >
-                  <span className="deep-tab-num">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="deep-tab-label">{step.short}</span>
-                  <Icon name="chevronRight" size={16} className="icon-directional deep-tab-arrow" />
+                  <Icon name={item.icon} size={16} />
+                  <span className="deep-tab-label">{item.short}</span>
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div className="rewind-body">
+            <div className={cx('deep-visual')}>
+              <div className="deep-visual-glow" aria-hidden="true" />
+              <figure className="shot-frame rewind-shot">
+                {steps.map((item, index) => {
+                  const shot = SHOT_BY_ID[STEP_SHOT[item.id]]
+                  return (
+                    <img
+                      key={item.id}
+                      src={shot.src}
+                      alt={index === active ? item.alt : ''}
+                      aria-hidden={index !== active}
+                      width={shot.width}
+                      height={shot.height}
+                      className={cx('deep-shot', index === active && 'is-active')}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  )
+                })}
+              </figure>
+              <p className="shot-note">
+                <Icon name="info" size={14} />
+                <span>{t.rewind.captureNote}</span>
+              </p>
             </div>
 
             <div
@@ -89,9 +127,12 @@ export function DeepFeature() {
               aria-labelledby={`rewind-tab-${current.id}`}
               key={current.id}
             >
-              <span className="deep-detail-icon" aria-hidden="true">
-                <Icon name={current.icon} size={22} />
-              </span>
+              <div className="deep-detail-head">
+                <span className="deep-detail-icon" aria-hidden="true">
+                  <Icon name={current.icon} size={22} />
+                </span>
+                <span className="deep-detail-kicker">{current.short}</span>
+              </div>
               <h3>{current.title}</h3>
               <p>{current.body}</p>
               <ul className="deep-bullets">
@@ -102,36 +143,20 @@ export function DeepFeature() {
                   </li>
                 ))}
               </ul>
+              <div className="deep-nav">
+                <button type="button" className="icon-btn deep-arrow" onClick={() => step(-1)} aria-label={t.rewind.prev}>
+                  <Icon name="chevronLeft" size={18} className="icon-directional" />
+                </button>
+                <span className="deep-step" aria-hidden="true">
+                  {padded(active + 1)} / {padded(steps.length)}
+                </span>
+                <button type="button" className="icon-btn deep-arrow" onClick={() => step(1)} aria-label={t.rewind.next}>
+                  <Icon name="chevronRight" size={18} className="icon-directional" />
+                </button>
+              </div>
             </div>
           </div>
-
-          <Reveal className={cx('deep-visual', `tone-${tone}`)} delay={80}>
-            <div className="deep-visual-glow" aria-hidden="true" />
-            <figure className="shot-frame">
-              {steps.map((step, index) => {
-                const shot = SHOT_BY_ID[STEP_SHOT[step.id]]
-                return (
-                  <img
-                    key={step.id}
-                    src={shot.src}
-                    alt={index === active ? step.alt : ''}
-                    aria-hidden={index !== active}
-                    width={shot.width}
-                    height={shot.height}
-                    className={cx('deep-shot', index === active && 'is-active')}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                )
-              })}
-            </figure>
-            <p className="shot-note">
-              <Icon name="info" size={14} />
-              <span>{t.rewind.captureNote}</span>
-            </p>
-          </Reveal>
-        </div>
+        </Reveal>
       </div>
     </section>
   )

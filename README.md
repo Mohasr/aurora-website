@@ -17,19 +17,19 @@ The official marketing site for **Aurora**, a quiet desktop home for your games,
 
 | Section | Anchor | What it covers |
 | --- | --- | --- |
-| Hero | `#top` | Headline, CTAs and an interactive stage that previews the four workspaces using real app screenshots |
-| About | `#about` | Why Aurora exists, local-first principles, headline numbers |
-| Features | `#features` | Bento grid of verified features + "Also inside" chips |
-| Gallery | `#gallery` | All 15 real screenshots with filters and an accessible lightbox (keyboard, focus trap) |
-| Aurora Rewind | `#rewind` | Deep feature with five tabbed views: Monthly Recap, Statistics, Listening Rewind, Calendar, Trophy Shelf |
-| Design philosophy | `#design` | OLED-first rules, workspace tints, typography, motion tokens, swatches and templates |
+| Hero | `#top` | Compact headline + CTAs above a cinematic preview stage: real app screenshots inside a tinted, pointer-tilting frame whose ambient light is sampled from the active screenshot, an auto-rotating workspace switcher with a progress rail, and a caption for each world |
+| About | `#about` | The central idea + gold-ruled lead, the four worlds strip (one tinted card per workspace), a local-first statement card with three promises, three design beliefs and the headline numbers |
+| Features | `#features` | Four alternating workspace chapters (Games, Music, Podcasts, Book) — each with a large authentic screenshot, note, three capability bullets and its workspace tint — followed by three system cards (Aurora Rewind, Make it yours, Speaks both directions) and "Also inside" chips |
+| Gallery | `#gallery` | A deliberate 15-frame mosaic (three wide frames fill six 3-column rows exactly), workspace-tinted filters, glass tags, and an accessible lightbox with thumbnail rail, ←/→/Esc/Z shortcuts and a zoom mode that lets visitors pan around the full-resolution UI on any screen |
+| Aurora Rewind | `#rewind` | Deep feature staged as a product console: toolbar of five views with a step counter, large crossfading screenshot and a detail card with previous/next controls |
+| Design philosophy | `#design` | Editorial design system: five rules, the Settings → Templates screenshot, and "The system, up close" — type specimens (Space Grotesk, Inter, IBM Plex Sans Arabic), nine accent swatches, eight miniature template previews, motion curve + token |
 | Roadmap | `#roadmap` | Honest Now / Next / Later / Exploring columns — no dates, no promises |
 | FAQ | `#faq` | Nine straight answers (download status, platforms, pricing, privacy, languages, open source, screenshots) |
 | Download | `#download` | **Coming Soon** panel — no installers, no fake buttons, a real GitHub link |
-| Final CTA + Footer | — | GitHub follow CTA, legal note about artwork ownership |
+| Final CTA + Footer | — | GitHub follow CTA with the app mark, legal note about artwork ownership, cropped outline wordmark |
 
-Everything is a single page with anchor navigation. The header is sticky, gets an active-section
-indicator, and collapses into a full-height mobile sheet below 1100px.
+Everything is a single page with anchor navigation. The header is sticky and carries an active-section
+pill plus a hairline reading-progress rail; it collapses into a full-height mobile sheet below 1100px.
 
 ### Honesty rules baked into the site
 
@@ -119,24 +119,36 @@ SITE_BASE=/ npm run build
 ### Verification (`npm run verify`)
 
 `scripts/verify-site.mjs` boots a real `vite preview` of `dist/` and drives it in Chrome/Edge with
-`playwright-core`. It currently performs **71 checks**, including:
+`playwright-core`. It currently performs **99 checks**, including:
 
 - HTTP 200, title, single `<h1>`, default `en/ltr`
 - SEO/OG/Twitter/JSON-LD/canonical/favicon/OG image resolution
 - Every section anchor exists; every in-page anchor resolves; external links are only
   `https://github.com/Mohasr`; no installer/archive links or fake `.exe` text
 - Every button has an accessible name; every image loads and has `alt`
-- Scroll reveals become visible; no horizontal overflow at 1440 px, 390 px, or in Arabic
-- Hero stage: 4 tabs, click + arrow-key switching, active image alt
-- Gallery: counts per filter, lightbox dialog semantics, scroll lock, ←/→ navigation + wrap, Esc
-  close, focus restore
-- Rewind: 5 tabs update the detail panel and swap to a visible screenshot
+- Scroll reveals become visible; no horizontal overflow at 1440 px, 834 px, 390 px, or in Arabic
+- Storytelling structure: four About worlds, three local-first chips, three belief rows, four
+  feature chapters with loaded screenshots + 3 bullets each + the four workspace tints, two
+  flipped chapters, three system cards, three type specimens, nine swatches, eight template
+  previews and the motion curve/token
+- Hero stage: 4 tabs, ambient backdrop + progress rail, auto-rotation at load, click + arrow-key
+  switching, active image alt, and auto-rotation stopping after manual selection
+- Gallery: 15 cards, three wide mosaic frames, counts per filter, lightbox dialog semantics, scroll
+  lock, thumbnail count, zoom in via button and out via `Z`, zoom reset on navigation, thumbnail
+  jump, ←/→ navigation + wrap, Esc close, focus restore
+- Rewind: 5 tabs update the detail panel and swap to a visible screenshot; previous/next arrows and
+  the step counter stay in sync
 - FAQ: accordion expands/collapses with `aria-expanded`
-- Nav link scrolling + scroll-spy active state
-- Language toggle → Arabic/RTL (title, nav, localStorage, no overflow) and back; `?lang=ar` direct
-- Mobile: 390×844 layout, hamburger sheet opens full height, navigation closes it and unlocks
-  scroll, stage tabs fit, mobile lightbox fits the viewport, Arabic mobile fits
-- Reduced motion: content visible without animation, ticker/ring animations off
+- Nav link scrolling, scroll-spy active state, header scrolled state + reading-progress transform
+- Language toggle → Arabic/RTL (title, nav, localStorage, all reveals, no overflow) and back;
+  `?lang=ar` direct
+- Mobile 390×844: hamburger sheet opens full height, navigation closes it and unlocks scroll, stage
+  tabs fit, mosaic collapses to one column, filters scroll as one row, lightbox fits the viewport,
+  zoom stays inside the viewport and becomes pannable, Arabic mobile fits
+- Tablet 834×1112: no overflow, stacked chapters, full-width chapter screenshots, 2-column gallery,
+  single-column extras, compact nav
+- Reduced motion: content visible without animation, ticker/ring animations off, hero stage not
+  auto-rotating, progress rail hidden
 - Zero console errors, page errors, failed requests or 4xx/5xx responses
 
 Run the same audit against the live deployment:
@@ -251,8 +263,11 @@ every key the English one has. Edit both languages, then run `npm run build` and
 2. Register the id, import and category in `src/data/screenshots.ts`.
 3. Add its `title`, `caption` and `alt` text to `gallery.shots` in **both** dictionaries in
    `copy.ts` (TypeScript will point at anything missing).
-4. If it should appear in the hero stage or the Rewind tabs, update `STAGES` in
-   `components/HeroStage.tsx` or `STEP_SHOT` in `components/DeepFeature.tsx`.
+4. If it should appear in the hero stage, the feature chapters, the Rewind tabs or the wide mosaic
+   frames, update `STAGES` in `components/HeroStage.tsx`, `CHAPTER_SHOT` in
+   `components/Features.tsx`, `STEP_SHOT` in `components/DeepFeature.tsx` or `WIDE_IDS` in
+   `components/Gallery.tsx`. (The mosaic's three wide frames — `home`, `music-home`, `podcasts` —
+   are chosen so 15 cards fill six 3-column rows with no orphan; adjust if the set size changes.)
 
 ### When Aurora's public release is ready
 
@@ -277,13 +292,20 @@ tiny inline script so returning Arabic readers never see an LTR flash.
 
 - Skip link, one `<h1>`, landmark elements (`header`, `nav`, `main`, `footer`), labelled sections.
 - Tabs (hero stage, Rewind) implement `role="tablist"/"tab"/"tabpanel"`, `aria-selected`, roving
-  `tabindex` and arrow/Home/End keys.
+  `tabindex` and arrow/Home/End keys; the Rewind panel has labelled previous/next controls and a
+  visible step counter, and the hero stage caption announces the active workspace.
 - Gallery cards are real buttons with descriptive `aria-label`; the lightbox is an `aria-modal`
-  dialog with focus trap, Esc/←/→ support, scroll lock and focus restoration.
+  dialog with focus trap, Esc/←/→ support, `Z`/button zoom with `aria-pressed`, a thumbnail rail
+  (roving `tabindex`, `aria-current`), scroll lock and focus restoration.
+- Decorative layers — hero ambient lights, screenshot glows, template miniatures, the footer
+  wordmark, the film grain and the ticker — are `aria-hidden`; the ticker and lens rings pause
+  under reduced motion.
 - FAQ uses `aria-expanded` + `aria-controls` and collapses with CSS grid rows (no height hacks).
-- `prefers-reduced-motion` disables reveals, marquee, ring rotation, auto-rotation of the hero
-  stage, smooth scrolling and all transitions; hero-stage auto-rotation also stops permanently
-  after any manual selection and pauses on hover.
+- `prefers-reduced-motion` disables reveals, ticker, ring rotation, pointer tilt, auto-rotation of
+  the hero stage, the stage progress rail, smooth scrolling and all transitions; hero-stage
+  auto-rotation also stops permanently after any manual selection and pauses on hover.
+- Motion stays on one curve (`cubic-bezier(0.22, 1, 0.36, 1)`) with 160/240/420 ms steps; only
+  transform, opacity, background and box-shadow animate.
 - Focus-visible rings are gold with 3px offset on every interactive element.
 
 ### SEO & social

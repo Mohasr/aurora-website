@@ -10,11 +10,14 @@ export function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="hero-title">
       <div className="hero-bg" aria-hidden="true">
-        <div className="hero-blob hero-blob-a" />
-        <div className="hero-blob hero-blob-b" />
-        <div className="hero-blob hero-blob-c" />
-        <LensRings className="hero-rings" size={860} />
+        <div className="hero-aurora hero-aurora-a" />
+        <div className="hero-aurora hero-aurora-b" />
+        <div className="hero-aurora hero-aurora-c" />
+        <div className="hero-iris">
+          <LensRings className="hero-rings" size={1080} />
+        </div>
         <div className="hero-grid" />
+        <div className="hero-floor" />
       </div>
 
       <div className="container hero-inner">
@@ -25,7 +28,7 @@ export function Hero() {
           </p>
         </Reveal>
 
-        <Reveal delay={80}>
+        <Reveal delay={70}>
           <h1 className="hero-title" id="hero-title">
             {t.hero.titleA}
             <span className="grad-text">{t.hero.titleGrad}</span>
@@ -33,11 +36,11 @@ export function Hero() {
           </h1>
         </Reveal>
 
-        <Reveal delay={160}>
+        <Reveal delay={140}>
           <p className="hero-sub">{t.hero.sub}</p>
         </Reveal>
 
-        <Reveal delay={230}>
+        <Reveal delay={210}>
           <div className="hero-ctas">
             <a className="btn btn-primary btn-lg" href="#gallery">
               <Icon name="play" size={15} />
@@ -51,21 +54,23 @@ export function Hero() {
           </div>
         </Reveal>
 
-        <Reveal delay={300}>
+        <Reveal delay={280}>
           <ul className="hero-meta">
             {t.hero.meta.map((item) => (
               <li key={item}>
-                <Icon name="check" size={14} />
+                <Icon name="check" size={13} />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </Reveal>
-
-        <Reveal delay={380} className="hero-stage-wrap">
-          <HeroStage />
-        </Reveal>
       </div>
+
+      <Reveal delay={340} className="hero-stage-wrap">
+        <div className="container container-stage">
+          <HeroStage />
+        </div>
+      </Reveal>
     </section>
   )
 }

@@ -52,6 +52,9 @@ export function Footer() {
           <p className="footer-copy">{f.copyright}</p>
         </div>
       </div>
+      <div className="footer-wordmark" aria-hidden="true" dir="ltr">
+        AURORA
+      </div>
     </footer>
   )
 }

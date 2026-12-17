@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n/LanguageContext'
 import { GITHUB_URL } from '../i18n/copy'
 import { cx } from '../lib/cx'
@@ -13,13 +13,29 @@ export function Header() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<SectionId | null>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
 
-  // Elevated header once the page leaves the top.
+  // Elevated header once the page leaves the top + a hairline reading-progress rail.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      setScrolled(window.scrollY > 24)
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${value.toFixed(4)})`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    measure()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [])
 
   // Lightweight scroll-spy for the primary navigation.
@@ -112,6 +128,8 @@ export function Header() {
           </button>
         </div>
       </div>
+
+      <span className="scroll-progress" ref={progressRef} aria-hidden="true" />
 
       <div id="mobile-menu" className={cx('mobile-menu', open && 'is-open')} aria-hidden={!open} inert={!open}>
         <nav className="mobile-nav" aria-label={t.navAria}>

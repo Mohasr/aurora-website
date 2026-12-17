@@ -16,6 +16,13 @@ export interface StageTabCopy {
   alt: string
 }
 
+export interface WorldCopy {
+  id: StageId
+  label: string
+  tagline: string
+  body: string
+}
+
 export interface PillarCopy {
   title: string
   body: string
@@ -25,11 +32,28 @@ export interface FeatureCardCopy {
   id: string
   icon: IconName
   tint: Tone
-  wide?: boolean
   title: string
   body: string
   chips?: string[]
   link?: LinkCopy
+}
+
+export interface ChapterBulletCopy {
+  icon: IconName
+  title: string
+  text: string
+}
+
+export interface ChapterCopy {
+  id: StageId
+  tone: Tone
+  icon: IconName
+  kicker: string
+  title: string
+  body: string
+  bullets: ChapterBulletCopy[]
+  note: string
+  alt: string
 }
 
 export interface RewindStepCopy {
@@ -97,6 +121,10 @@ export interface Copy {
     title: string
     lead: string
     body: string
+    localTitle: string
+    localChips: string[]
+    worldsAria: string
+    worlds: WorldCopy[]
     stats: Array<{ value: string; label: string }>
     pillars: PillarCopy[]
     pillarsAria: string
@@ -105,7 +133,9 @@ export interface Copy {
     eyebrow: string
     title: string
     lead: string
-    cards: FeatureCardCopy[]
+    chapters: ChapterCopy[]
+    extrasTitle: string
+    extras: FeatureCardCopy[]
     alsoTitle: string
     also: string[]
   }
@@ -118,7 +148,17 @@ export interface Copy {
     empty: string
     filters: Record<GalleryFilter, string>
     shots: Record<ShotId, { title: string; caption: string }>
-    lightbox: { open: string; close: string; prev: string; next: string; hint: string }
+    lightbox: {
+      open: string
+      close: string
+      prev: string
+      next: string
+      hint: string
+      zoomIn: string
+      zoomOut: string
+      thumbsAria: string
+      goTo: string
+    }
   }
   rewind: {
     eyebrow: string
@@ -126,6 +166,8 @@ export interface Copy {
     lead: string
     chip: string
     tabsAria: string
+    prev: string
+    next: string
     steps: RewindStepCopy[]
     captureNote: string
   }
@@ -135,12 +177,23 @@ export interface Copy {
     lead: string
     principles: Array<{ title: string; body: string }>
     panelTitle: string
+    typographyLabel: string
+    typeDisplayName: string
+    typeDisplayRole: string
+    typeDisplaySample: string
+    typeBodyName: string
+    typeBodyRole: string
+    typeBodySample: string
+    typeArabicName: string
+    typeArabicRole: string
+    typeArabicSample: string
     swatchesLabel: string
     swatches: SwatchCopy[]
     templatesLabel: string
     templates: string[]
     motionLabel: string
     motionValue: string
+    motionCurveAria: string
     captureNote: string
   }
   roadmap: {
@@ -289,8 +342,37 @@ const en: Copy = {
   about: {
     eyebrow: '01 — About Aurora',
     title: 'Most launchers stop at games. Aurora keeps going.',
-    lead: 'Your PC is already home to the games you love, the music you come back to, the podcasts that get you through the week and the books you are slowly finishing. Aurora gathers them into one window that feels less like another utility and more like your own room.',
-    body: 'It is local-first by design. Your libraries are scanned from folders you already own — plus Jellyfin, RSS feeds and other sources only if you want them. Playtime, progress, playlists and settings stay on your machine, in plain files and a local database.',
+    lead: 'Aurora is one calm, personal space for the things you already love — the games you play, the music you return to, the podcasts that keep you company and the books you are slowly finishing.',
+    body: "It is local-first by design: your libraries are scanned from folders you already own, and your playtime, progress, playlists and settings stay on your machine — in plain files and a local database, not somebody else's cloud.",
+    localTitle: 'Local-first, by design',
+    localChips: ['No account', 'No cloud', 'Plain files'],
+    worldsAria: 'The four worlds of Aurora',
+    worlds: [
+      {
+        id: 'games',
+        label: 'Games',
+        tagline: 'A library that remembers.',
+        body: 'Covers, playtime, sessions, collections and a calendar — your whole gaming history in one calm place.'
+      },
+      {
+        id: 'music',
+        label: 'Music',
+        tagline: 'Your collection, with room to breathe.',
+        body: 'Local folders and Jellyfin, playlists and favourites, wrapped around a player worth leaving on.'
+      },
+      {
+        id: 'podcasts',
+        label: 'Podcasts',
+        tagline: 'Subscriptions that keep your place.',
+        body: 'A shelf of your shows with resume points, played states and downloads for the road.'
+      },
+      {
+        id: 'books',
+        label: 'Book',
+        tagline: 'A reading space of your own.',
+        body: 'Your folders scanned in place, covers and metadata filed neatly, and a PDF reader that stays out of the way.'
+      }
+    ],
     stats: [
       { value: '4', label: 'workspaces in one window' },
       { value: '8', label: 'appearance templates' },
@@ -299,16 +381,16 @@ const en: Copy = {
     ],
     pillars: [
       {
-        title: 'Local-first',
-        body: 'Your files stay yours. Libraries are scanned from folders you choose, and nothing about your collection lives in an Aurora cloud — because there is no such thing.'
-      },
-      {
         title: 'Calm by default',
         body: 'Dark, quiet surfaces with one accent at a time. Nothing blinks, nothing nags, nothing fights your attention for second place.'
       },
       {
-        title: 'Your taste, reflected',
-        body: 'Album covers and hero art paint the room, templates reshape it, and a single accent colour makes it unmistakably yours.'
+        title: 'Yours to arrange',
+        body: 'Eight appearance templates, nine accent colours, adjustable density and effects. Reshape the app around the way you like to browse.'
+      },
+      {
+        title: 'One voice, two directions',
+        body: 'Every screen is designed in English and Arabic — mirrored properly, right-to-left, never bolted on as an afterthought.'
       }
     ],
     pillarsAria: 'What Aurora believes'
@@ -316,60 +398,143 @@ const en: Copy = {
   features: {
     eyebrow: '02 — Features',
     title: 'Everything, considered.',
-    lead: 'Four workspaces share one design language — and an unreasonable amount of care for small things.',
-    cards: [
+    lead: 'Four worlds, each with its own rituals — and one calm design language holding them together.',
+    chapters: [
       {
-        id: 'home',
-        icon: 'home',
-        tint: 'games',
-        wide: true,
-        title: 'A home that knows where you left off',
-        body: 'The Games home opens on the one you are most likely to play next, with Continue Playing, Recently Played, Favorites and Most Played shelves underneath. Music gets a featured album, most-played tracks and albums picked for you. Everything is one glance, one click.'
-      },
-      {
-        id: 'playtime',
-        icon: 'clock',
-        tint: 'gold',
-        title: 'Playtime you can trust',
-        body: 'Aurora tracks real sessions while a game runs — even when the window is minimised to the tray. See time per game, per day and per session, with importers for Playnite and GOG Galaxy and gentle reminders if tracking ever pauses.'
+        id: 'games',
+        tone: 'games',
+        icon: 'gamepad',
+        kicker: 'Games',
+        title: 'A library that remembers everything.',
+        body: 'Covers, playtime, sessions and collections, arranged without effort — and a home screen that always knows where you left off.',
+        bullets: [
+          {
+            icon: 'home',
+            title: 'Home at a glance',
+            text: 'A hero that picks up where you left off, with Continue Playing, Recently Played, Favorites and Most Played shelves.'
+          },
+          {
+            icon: 'clock',
+            title: 'Playtime you can trust',
+            text: 'Real sessions tracked while a game runs — even minimised to the tray — with importers for Playnite and GOG Galaxy.'
+          },
+          {
+            icon: 'library',
+            title: 'Library, collections and details',
+            text: "Search, sort, pin and group games into smart or manual collections; hero art, metadata and launch targets live on each game's page."
+          }
+        ],
+        note: 'Games · Library, captured from the running app with the demo library.',
+        alt: 'Aurora Games Library showing twelve games as a poster grid with titles, years and playtime'
       },
       {
         id: 'music',
+        tone: 'music',
         icon: 'music',
-        tint: 'music',
-        title: 'Music from your sources',
-        body: 'Local folders and Jellyfin sit side by side. Playlists, favourites, radio, offline downloads and a full-screen player with lyrics, queue, sleep timer, playback speed and a live seek bar that moves with the track.'
+        kicker: 'Music',
+        title: 'Your collection, with room to breathe.',
+        body: 'Local folders and Jellyfin side by side, wrapped in a player that treats an album like an album.',
+        bullets: [
+          {
+            icon: 'hardDrive',
+            title: 'Your sources, together',
+            text: 'Scan local folders or connect Jellyfin; albums, artists, genres, playlists and favourites stay one click away.'
+          },
+          {
+            icon: 'headphones',
+            title: 'A player built for the album',
+            text: 'Full-screen now playing, lyrics, queue, sleep timer, playback speed and a live seek bar that moves with the track.'
+          },
+          {
+            icon: 'sparkles',
+            title: 'Rewind and offline',
+            text: 'Aurora Rewind turns your listening into a monthly story, while radio and offline downloads keep the music going anywhere.'
+          }
+        ],
+        note: "Music · Full-screen now playing — Nils Frahm's Spaces in the demo library.",
+        alt: 'Aurora full-screen music player showing the album Spaces by Nils Frahm with a soft grey ambient background and progress bar'
       },
       {
         id: 'podcasts',
+        tone: 'podcasts',
         icon: 'podcast',
-        tint: 'podcasts',
-        title: 'Podcasts that keep your place',
-        body: 'Subscribe by RSS feed, pick up mid-episode, mark episodes played and download them for the commute. Your shows sit on a proper shelf — not buried in a feed.'
+        kicker: 'Podcasts',
+        title: 'Subscriptions that keep your place.',
+        body: 'Your shows sit on a proper shelf — not buried in an endless feed.',
+        bullets: [
+          {
+            icon: 'play',
+            title: 'Continue Listening',
+            text: 'Pick up mid-episode with real progress bars for every show and episode.'
+          },
+          {
+            icon: 'library',
+            title: 'A shelf for your shows',
+            text: 'Subscribe by RSS feed and browse your shows, latest episodes or the whole library.'
+          },
+          {
+            icon: 'download',
+            title: 'Offline for the commute',
+            text: 'Download episodes for later, mark them played and let Aurora remember exactly where you stopped.'
+          }
+        ],
+        note: 'Podcasts · Home, with Continue Listening and six subscribed shows.',
+        alt: 'Aurora Podcasts Home showing Continue Listening cards for The Daily, Huberman Lab and others above a shelf of six subscribed shows'
       },
       {
         id: 'books',
+        tone: 'books',
         icon: 'book',
-        tint: 'books',
-        title: 'A reading space of your own',
-        body: "Scan your folders and Aurora files PDFs, EPUBs, MOBIs, AZW3s and more in place — with covers, metadata and duplicate detection. PDFs open in a built-in reader with night, paper and sepia themes, zoom, search, bookmarks and saved progress; other formats open in your system's default app."
-      },
+        kicker: 'Book',
+        title: 'A quiet reading space of your own.',
+        body: 'Point Aurora at the folders you already own; it files the covers, the metadata and the formats in place.',
+        bullets: [
+          {
+            icon: 'book',
+            title: 'Your formats, in place',
+            text: 'PDF, EPUB, MOBI, AZW3, DJVU, CBZ, CBR, FB2 and TXT scanned in place, with covers, page counts and duplicate detection.'
+          },
+          {
+            icon: 'eye',
+            title: 'A built-in PDF reader',
+            text: 'Night, paper and sepia themes, zoom, search, bookmarks, focus mode and saved progress for every book you open.'
+          },
+          {
+            icon: 'compass',
+            title: 'Discover and manage',
+            text: 'Find new titles from built-in book sources and keep track of downloads right beside your local library.'
+          }
+        ],
+        note: 'Book · Built-in PDF reader, showing Frankenstein in night mode.',
+        alt: 'Aurora built-in PDF reader showing the cover of Frankenstein in night mode with reading progress, zoom and colour controls on the right'
+      }
+    ],
+    extrasTitle: 'Beyond the workspaces',
+    extras: [
       {
         id: 'rewind',
         icon: 'sparkles',
         tint: 'gold',
-        wide: true,
         title: 'Aurora Rewind',
         body: 'Monthly recaps, all-time statistics, personal records, listening insights and a calendar painted with what you played. Your history, told back to you in a way that is genuinely worth a look.',
-        chips: ['Monthly recap', 'Personal records', 'Activity calendar', 'Listening story'],
+        chips: ['Monthly recap', 'Personal records', 'Activity calendar'],
         link: { label: 'Explore Aurora Rewind', href: '#rewind' }
       },
       {
-        id: 'trophies',
-        icon: 'trophy',
+        id: 'personalise',
+        icon: 'palette',
         tint: 'gold',
-        title: "A trophy shelf that's actually yours",
-        body: 'Achievements are computed live from your own playtime, sessions, habits and listening — not scraped from a store. Every unlock is something you really did.'
+        title: 'Make it yours',
+        body: 'Eight appearance templates from OLED to Cinematic, nine accent colours plus a custom one, adjustable density, card size, corner radius and background effects — saved as your own presets.',
+        chips: ['8 templates', '9 accents', 'Custom presets']
+      },
+      {
+        id: 'language',
+        icon: 'globe',
+        tint: 'gold',
+        title: 'Speaks both directions',
+        body: 'Every screen is translated into English and Arabic with a properly mirrored right-to-left layout, plus rebindable shortcuts and gamepad or arrow-key navigation for the couch.',
+        chips: ['English & العربية', 'Rebindable shortcuts', 'Gamepad navigation']
       }
     ],
     alsoTitle: 'Also inside',
@@ -392,7 +557,7 @@ const en: Copy = {
     eyebrow: '03 — Gallery',
     title: 'The real thing, at every turn.',
     lead: 'No mockups and no renders. Every frame here was captured from the running Aurora desktop app with a demo library — real artwork, covers, feeds and pages.',
-    note: 'Click any frame to open it full-size.',
+    note: 'Click any frame to open it full-size — zoom in to inspect the details.',
     filterAria: 'Filter screenshots by workspace',
     empty: 'No screenshots in this view yet.',
     filters: {
@@ -472,7 +637,11 @@ const en: Copy = {
       close: 'Close',
       prev: 'Previous screenshot',
       next: 'Next screenshot',
-      hint: 'Use ← → to browse · Esc to close'
+      hint: '← → browse · Z zoom · Esc close',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      thumbsAria: 'Screenshots in this view',
+      goTo: 'Show screenshot'
     }
   },
   rewind: {
@@ -481,6 +650,8 @@ const en: Copy = {
     lead: 'Every session and every play is recorded locally. Aurora Rewind turns those quiet logs into something worth looking at — recaps for the month, statistics from a day to all time, a listening story and a calendar of your year.',
     chip: 'Computed on your PC · No cloud account',
     tabsAria: 'Aurora Rewind views',
+    prev: 'Previous view',
+    next: 'Next view',
     captureNote: 'Captured from the real app with a demo library.',
     steps: [
       {
@@ -572,7 +743,17 @@ const en: Copy = {
         body: 'Eight templates, nine accents plus a custom colour, four card sizes, density and corner radius, background effects and motion speed — saved as your own presets.'
       }
     ],
-    panelTitle: 'Appearance, at a glance',
+    panelTitle: 'The system, up close',
+    typographyLabel: 'Typography',
+    typeDisplayName: 'Space Grotesk',
+    typeDisplayRole: 'Display',
+    typeDisplaySample: 'Quiet by design.',
+    typeBodyName: 'Inter',
+    typeBodyRole: 'Interface',
+    typeBodySample: 'Every label, list and line of copy stays exact and calm.',
+    typeArabicName: 'IBM Plex Sans Arabic',
+    typeArabicRole: 'Arabic',
+    typeArabicSample: 'هادئ في التصميم، نابض بالتفاصيل.',
     swatchesLabel: 'Accent colours',
     swatches: [
       { name: 'Gold', hex: '#e8b04b' },
@@ -589,6 +770,7 @@ const en: Copy = {
     templates: ['Cinematic', 'Midnight', 'OLED', 'Glass', 'Compact', 'Showcase', 'Minimal', 'Classic'],
     motionLabel: 'Default motion',
     motionValue: '220 ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    motionCurveAria: 'Easing curve rising quickly at the start and settling gently',
     captureNote: 'Screenshot: Settings → Templates, running the OLED template.'
   },
   roadmap: {
@@ -643,7 +825,7 @@ const en: Copy = {
     items: [
       {
         q: 'When can I download Aurora?',
-        a: "Not yet. Aurora is finishing its final polish and the first public Windows build is coming soon. There are no installers on this site today — when there are, they will be hard to miss."
+        a: 'Not yet. Aurora is finishing its final polish and the first public Windows build is coming soon. There are no installers on this site today — when there are, they will be hard to miss.'
       },
       {
         q: 'What will it run on?',
@@ -682,7 +864,7 @@ const en: Copy = {
   download: {
     eyebrow: '08 — Download',
     title: 'Aurora is coming soon.',
-    body: "There is no public installer yet — and we would rather tell you that than hand you a fake button. The first Windows release is in final polish. When it is ready, the download and release notes will land right here.",
+    body: 'There is no public installer yet — and we would rather tell you that than hand you a fake button. The first Windows release is in final polish. When it is ready, the download and release notes will land right here.',
     expectTitle: 'What to expect at launch',
     bullets: ['Windows 10 & 11 · 64-bit', 'Installer and portable build planned', 'Release notes published on GitHub first'],
     cardTitle: 'Aurora for Windows',
@@ -803,8 +985,37 @@ const ar: Copy = {
   about: {
     eyebrow: '01 — عن أورورا',
     title: 'معظم المشغّلات تتوقف عند الألعاب. أورورا تكمل الطريق.',
-    lead: 'جهازك مليء أصلًا بالألعاب التي تحبها، والموسيقى التي تعود إليها، والبودكاست الذي يرافق أسبوعك، والكتب التي تنهيها على مهل. تجمعها أورورا في نافذة واحدة لا تشبه برنامجًا آخر، بل تشبه غرفتك.',
-    body: 'التصميم محلي أولًا: تُفحص مكتباتك من المجلدات التي تملكها بالفعل، ومعها Jellyfin وتغذيات RSS ومصادر أخرى إن أردتها فقط. يبقى وقت اللعب وتقدّمك وقوائمك وإعداداتك على جهازك، في ملفات واضحة وقاعدة بيانات محلية.',
+    lead: 'أورورا مساحة واحدة هادئة وشخصية للأشياء التي تحبها أصلًا — الألعاب التي تلعبها، والموسيقى التي تعود إليها، والبودكاست الذي يرافقك، والكتب التي تنهيها على مهل.',
+    body: 'إنها محلية أولًا بطبيعتها: تُفحص مكتباتك من المجلدات التي تملكها بالفعل، ويبقى وقت لعبك وتقدّمك وقوائمك وإعداداتك على جهازك — في ملفات واضحة وقاعدة بيانات محلية، لا في سحابة أحد آخر.',
+    localTitle: 'محلية أولًا، بطبيعتها',
+    localChips: ['بلا حساب', 'بلا سحابة', 'ملفات واضحة'],
+    worldsAria: 'عوالم أورورا الأربعة',
+    worlds: [
+      {
+        id: 'games',
+        label: 'الألعاب',
+        tagline: 'مكتبة تتذكّر.',
+        body: 'أغلفة ووقت لعب وجلسات ومجموعات وتقويم — تاريخ لعبك كله في مكان واحد هادئ.'
+      },
+      {
+        id: 'music',
+        label: 'الموسيقى',
+        tagline: 'مجموعتك، بمساحة تتنفّس.',
+        body: 'مجلدات محلية وJellyfin وقوائم ومفضلات، حول مشغّل يستحق أن يبقى مفتوحًا.'
+      },
+      {
+        id: 'podcasts',
+        label: 'البودكاست',
+        tagline: 'اشتراكات تحفظ لك مكانك.',
+        body: 'رفّ لبرامجك بنقاط استئناف وحالات استماع وتنزيلات للطريق.'
+      },
+      {
+        id: 'books',
+        label: 'الكتب',
+        tagline: 'مساحة قراءة خاصة بك.',
+        body: 'مجلداتك تُفحص في مكانها، وأغلفة وبيانات تُرتَّب بعناية، وقارئ PDF لا يقف في طريقك.'
+      }
+    ],
     stats: [
       { value: '4', label: 'مساحات عمل في نافذة واحدة' },
       { value: '8', label: 'قوالب مظهر جاهزة' },
@@ -813,16 +1024,16 @@ const ar: Copy = {
     ],
     pillars: [
       {
-        title: 'محلي أولًا',
-        body: 'ملفاتك تبقى لك. تُفحص المكتبات من مجلدات تختارها أنت، ولا شيء من مجموعتك يُحفظ في سحابة لأورورا — لأنه لا توجد سحابة أصلًا.'
-      },
-      {
         title: 'الهدوء أولًا',
         body: 'أسطح داكنة ساكنة ولون تمييز واحد في كل مرة. لا شيء يومض، ولا شيء يلاحقك، ولا شيء ينافس انتباهك.'
       },
       {
-        title: 'ذوقك ينعكس عليها',
-        body: 'أغلفة الألبومات وأعمال الألعاب تلوّن الأجواء، والقوالب تعيد تشكيلها، ولون تمييز واحد يجعلها تشبهك وحدك.'
+        title: 'لك أن ترتّبها كما تشاء',
+        body: 'ثمانية قوالب مظهر وتسعة ألوان تمييز وكثافة وتأثيرات قابلة للضبط. أعِد تشكيل التطبيق كما تحب أن تتصفّح.'
+      },
+      {
+        title: 'اتجاهان بلغة واحدة',
+        body: 'كل شاشة مصمّمة بالإنجليزية والعربية — بترتيب معكوس من اليمين إلى اليسار كما ينبغي، لا كإضافة لاحقة.'
       }
     ],
     pillarsAria: 'ما تؤمن به أورورا'
@@ -830,60 +1041,143 @@ const ar: Copy = {
   features: {
     eyebrow: '02 — المزايا',
     title: 'كل شيء، بعناية.',
-    lead: 'أربع مساحات تتشارك لغة تصميم واحدة — وعناية استثنائية بالتفاصيل الصغيرة.',
-    cards: [
+    lead: 'أربعة عوالم، لكل منها طقوسه — ولغة تصميم واحدة هادئة تجمعها.',
+    chapters: [
       {
-        id: 'home',
-        icon: 'home',
-        tint: 'games',
-        wide: true,
-        title: 'واجهة رئيسية تعرف من أين تكمل',
-        body: 'تفتح الصفحة الرئيسية للألعاب على اللعبة الأقرب لخطوتك التالية، وتحتفي بصفوف «متابعة اللعب» و«لُعبت مؤخرًا» و«المفضلة» و«الأكثر لعبًا». وفي الموسيقى تجد ألبومًا مميزًا وأكثر الأغاني استماعًا وألبومات مختارة لك. كل شيء أمامك بنظرة واحدة ونقرة واحدة.'
-      },
-      {
-        id: 'playtime',
-        icon: 'clock',
-        tint: 'gold',
-        title: 'وقت لعب تثق به',
-        body: 'تتبّع أورورا الجلسات الفعلية أثناء تشغيل اللعبة — حتى لو صغّرت النافذة إلى شريط النظام. شاهد الوقت لكل لعبة ولكل يوم ولكل جلسة، مع أدوات استيراد من Playnite وGOG Galaxy وتنبيهات لطيفة إذا توقف التتبّع.'
+        id: 'games',
+        tone: 'games',
+        icon: 'gamepad',
+        kicker: 'الألعاب',
+        title: 'مكتبة تتذكّر كل شيء.',
+        body: 'أغلفة ووقت لعب وجلسات ومجموعات، مرتّبة بلا عناء — وواجهة رئيسية تعرف دائمًا من أين تكمل.',
+        bullets: [
+          {
+            icon: 'home',
+            title: 'الرئيسية بنظرة واحدة',
+            text: 'واجهة تبدأ من حيث توقفت، مع صفوف «متابعة اللعب» و«لُعبت مؤخرًا» و«المفضلة» و«الأكثر لعبًا».'
+          },
+          {
+            icon: 'clock',
+            title: 'وقت لعب تثق به',
+            text: 'جلسات حقيقية تُتتبَّع أثناء تشغيل اللعبة — حتى مع تصغيرها إلى شريط النظام — مع استيراد من Playnite وGOG Galaxy.'
+          },
+          {
+            icon: 'library',
+            title: 'المكتبة والمجموعات والتفاصيل',
+            text: 'ابحث ورتّب وثبّت وصنّف ألعابك في مجموعات ذكية أو يدوية؛ والعمل الفني والبيانات وهدف التشغيل في صفحة كل لعبة.'
+          }
+        ],
+        note: 'الألعاب · المكتبة، لقطة من التطبيق أثناء تشغيله بمكتبة تجريبية.',
+        alt: 'مكتبة الألعاب في أورورا وتعرض اثنتي عشرة لعبة كملصقات مع العناوين والسنوات ووقت اللعب'
       },
       {
         id: 'music',
+        tone: 'music',
         icon: 'music',
-        tint: 'music',
-        title: 'موسيقاك من مصادرك',
-        body: 'المجلدات المحلية وJellyfin جنبًا إلى جنب. قوائم تشغيل ومفضلة وراديو وتنزيلات دون اتصال ومشغّل ملء الشاشة بالكلمات وقائمة الانتظار ومؤقّت النوم وسرعة التشغيل وشريط تقدّم حيّ يتحرك مع الأغنية.'
+        kicker: 'الموسيقى',
+        title: 'مجموعتك، بمساحة تتنفّس.',
+        body: 'المجلدات المحلية وJellyfin جنبًا إلى جنب، داخل مشغّل يعامل الألبوم كما يستحق.',
+        bullets: [
+          {
+            icon: 'hardDrive',
+            title: 'مصادرك في مكان واحد',
+            text: 'افحص المجلدات المحلية أو اتصل بـJellyfin؛ الألبومات والفنانون والأنواع وقوائم التشغيل والمفضلة على بُعد نقرة.'
+          },
+          {
+            icon: 'headphones',
+            title: 'مشغّل مصمّم للألبوم',
+            text: 'ملء الشاشة بالكلمات وقائمة الانتظار ومؤقّت النوم وسرعة التشغيل وشريط تقدّم حيّ يتحرك مع الأغنية.'
+          },
+          {
+            icon: 'sparkles',
+            title: 'Rewind والعمل دون اتصال',
+            text: 'يحوّل Aurora Rewind استماعك إلى قصة شهرية، بينما يُبقي الراديو والتنزيل دون اتصال الموسيقى مستمرة في أي مكان.'
+          }
+        ],
+        note: 'الموسيقى · المشغّل بملء الشاشة — ألبوم Spaces لـNils Frahm في المكتبة التجريبية.',
+        alt: 'مشغّل الموسيقى بملء الشاشة في أورورا ويعرض ألبوم Spaces لـNils Frahm بخلفية رمادية هادئة وشريط تقدّم'
       },
       {
         id: 'podcasts',
+        tone: 'podcasts',
         icon: 'podcast',
-        tint: 'podcasts',
-        title: 'بودكاست يحفظ لك مكانك',
-        body: 'اشترك عبر تغذية RSS، وأكمل من منتصف الحلقة، وحدّد الحلقات التي أنهيتها، ونزّلها لطريقك. برامجك تجلس على رفّ أنيق، لا مدفونة في خلاصة لا تنتهي.'
+        kicker: 'البودكاست',
+        title: 'اشتراكات تحفظ لك مكانك.',
+        body: 'برامجك تجلس على رفّ أنيق — لا مدفونة في خلاصة لا تنتهي.',
+        bullets: [
+          {
+            icon: 'play',
+            title: 'متابعة الاستماع',
+            text: 'أكمل من منتصف الحلقة بأشرطة تقدّم حقيقية لكل برنامج وحلقة.'
+          },
+          {
+            icon: 'library',
+            title: 'رفّ لبرامجك',
+            text: 'اشترك عبر تغذية RSS وتصفّح برامجك أو أحدث الحلقات أو المكتبة كاملة.'
+          },
+          {
+            icon: 'download',
+            title: 'دون اتصال للطريق',
+            text: 'نزّل الحلقات لوقت لاحق، وحدّد ما أنهيته، ودع أورورا تتذكّر بدقة أين توقفت.'
+          }
+        ],
+        note: 'البودكاست · الرئيسية، مع «متابعة الاستماع» وستة برامج مشتركة.',
+        alt: 'الصفحة الرئيسية للبودكاست في أورورا وتعرض بطاقات متابعة الاستماع لـThe Daily وHuberman Lab وغيرها فوق رفّ من ستة برامج'
       },
       {
         id: 'books',
+        tone: 'books',
         icon: 'book',
-        tint: 'books',
-        title: 'مساحة قراءة خاصة بك',
-        body: 'تفحص أورورا مجلداتك وتُدرج ملفات PDF وEPUB وMOBI وAZW3 وغيرها في مكانها — مع الأغلفة والبيانات الوصفية وكشف التكرارات. تُفتح ملفات PDF في قارئ مدمج بسمات ليلية وورقية وبنية، وتكبير وبحث وإشارات مرجعية وحفظ تلقائي للتقدّم؛ أما الصيغ الأخرى فتُفتح في التطبيق الافتراضي لنظامك.'
-      },
+        kicker: 'الكتب',
+        title: 'مساحة قراءة هادئة خاصة بك.',
+        body: 'وجّه أورورا إلى المجلدات التي تملكها بالفعل؛ وستُرتّب الأغلفة والبيانات والصيغ في مكانها.',
+        bullets: [
+          {
+            icon: 'book',
+            title: 'صيغك في مكانها',
+            text: 'تُفحص ملفات PDF وEPUB وMOBI وAZW3 وDJVU وCBZ وCBR وFB2 وTXT في مكانها، مع الأغلفة وعدد الصفحات وكشف التكرارات.'
+          },
+          {
+            icon: 'eye',
+            title: 'قارئ PDF مدمج',
+            text: 'سمات ليلية وورقية وبنية، وتكبير وبحث وإشارات مرجعية ووضع تركيز وحفظ للتقدّم في كل كتاب تفتحه.'
+          },
+          {
+            icon: 'compass',
+            title: 'اكتشف وأدِر',
+            text: 'اعثر على عناوين جديدة من مصادر الكتب المدمجة وتابع التنزيلات جانب مكتبتك المحلية.'
+          }
+        ],
+        note: 'الكتب · قارئ PDF المدمج، ويعرض كتاب Frankenstein بالسمة الليلية.',
+        alt: 'قارئ PDF المدمج في أورورا ويعرض غلاف رواية Frankenstein بالسمة الليلية مع تقدّم القراءة والتكبير وأدوات الألوان على اليمين'
+      }
+    ],
+    extrasTitle: 'أكثر من مجرد مساحات',
+    extras: [
       {
         id: 'rewind',
         icon: 'sparkles',
         tint: 'gold',
-        wide: true,
         title: 'Aurora Rewind',
-        body: 'ملخّصات شهرية وإحصاءات شاملة وأرقام قياسية شخصية ورؤى للاستماع وتقويم تتراءى فيه الألعاب التي لعبتها. تاريخك يُروى لك من جديد بطريقة تستحق النظر.',
-        chips: ['الملخّص الشهري', 'الأرقام الشخصية', 'تقويم النشاط', 'قصة الاستماع'],
+        body: 'ملخّصات شهرية وإحصاءات شاملة وأرقام قياسية ورؤى للاستماع وتقويم تتراءى فيه الألعاب التي لعبتها. تاريخك يُروى لك من جديد بطريقة تستحق النظر.',
+        chips: ['الملخّص الشهري', 'الأرقام الشخصية', 'تقويم النشاط'],
         link: { label: 'استكشف Aurora Rewind', href: '#rewind' }
       },
       {
-        id: 'trophies',
-        icon: 'trophy',
+        id: 'personalise',
+        icon: 'palette',
         tint: 'gold',
-        title: 'رفّ جوائز يخصّك وحدك',
-        body: 'تُحتسب الإنجازات مباشرةً من وقت لعبك وجلساتك وعاداتك واستماعك — لا نُسخ منها من أي متجر. كل إنجاز تفتحه شيء فعلته حقًا.'
+        title: 'اجعلها على ذوقك',
+        body: 'ثمانية قوالب مظهر من OLED إلى Cinematic، وتسعة ألوان تمييز مع لون مخصّص، وكثافة وحجم بطاقات واستدارة زوايا وتأثيرات خلفية قابلة للضبط — تُحفظ كقوالبك الخاصة.',
+        chips: ['8 قوالب', '9 ألوان تمييز', 'قوالب مخصّصة']
+      },
+      {
+        id: 'language',
+        icon: 'globe',
+        tint: 'gold',
+        title: 'تتحدث الاتجاهين',
+        body: 'كل شاشة مترجمة إلى الإنجليزية والعربية بتخطيط معكوس بعناية من اليمين إلى اليسار، مع اختصارات قابلة لإعادة التعيين وتنقّل بيد التحكم أو الأسهم للأريكة.',
+        chips: ['العربية والإنجليزية', 'اختصارات قابلة للتخصيص', 'تنقّل بيد التحكم']
       }
     ],
     alsoTitle: 'وأيضًا بالداخل',
@@ -906,7 +1200,7 @@ const ar: Copy = {
     eyebrow: '03 — المعرض',
     title: 'التطبيق الحقيقي، في كل زاوية.',
     lead: 'لا رسومات تسويقية ولا محاكاة. كل لقطة هنا أُخذت من تطبيق أورورا المكتبي أثناء تشغيله بمكتبة تجريبية — أعمال فنية وأغلفة وتغذيات وصفحات حقيقية.',
-    note: 'اضغط على أي لقطة لعرضها بحجمها الكامل.',
+    note: 'اضغط على أي لقطة لعرضها بالحجم الكامل — وبإمكانك تكبيرها لفحص التفاصيل.',
     filterAria: 'تصفية اللقطات حسب المساحة',
     empty: 'لا توجد لقطات في هذا العرض بعد.',
     filters: {
@@ -984,7 +1278,11 @@ const ar: Copy = {
       close: 'إغلاق',
       prev: 'اللقطة السابقة',
       next: 'اللقطة التالية',
-      hint: 'استخدم ← → للتنقّل · Esc للإغلاق'
+      hint: '← → للتنقّل · Z للتكبير · Esc للإغلاق',
+      zoomIn: 'تكبير',
+      zoomOut: 'تصغير',
+      thumbsAria: 'اللقطات في هذا العرض',
+      goTo: 'عرض اللقطة'
     }
   },
   rewind: {
@@ -993,6 +1291,8 @@ const ar: Copy = {
     lead: 'كل جلسة وكل تشغيل يُسجَّلان محليًا. يحوّل Aurora Rewind هذه السجلات الهادئة إلى شيء يستحق النظر — ملخّصات للشهر، وإحصاءات من اليوم إلى كل الأوقات، وقصة استماع، وتقويم لسنتك.',
     chip: 'يُحتسب على جهازك · بلا حساب سحابي',
     tabsAria: 'عروض Aurora Rewind',
+    prev: 'العرض السابق',
+    next: 'العرض التالي',
     captureNote: 'لقطة من التطبيق الحقيقي بمكتبة تجريبية.',
     steps: [
       {
@@ -1068,7 +1368,17 @@ const ar: Copy = {
         body: 'ثمانية قوالب، وتسعة ألوان تمييز مع لون مخصّص، وأربعة أحجام بطاقات، وكثافة واستدارة زوايا وتأثيرات خلفية وسرعة حركة — تُحفظ كقوالبك الخاصة.'
       }
     ],
-    panelTitle: 'المظهر في لمحة',
+    panelTitle: 'النظام عن قرب',
+    typographyLabel: 'الخطوط',
+    typeDisplayName: 'Space Grotesk',
+    typeDisplayRole: 'العناوين',
+    typeDisplaySample: 'Quiet by design.',
+    typeBodyName: 'Inter',
+    typeBodyRole: 'الواجهة',
+    typeBodySample: 'Every label, list and line of copy stays exact and calm.',
+    typeArabicName: 'IBM Plex Sans Arabic',
+    typeArabicRole: 'العربية',
+    typeArabicSample: 'هادئ في التصميم، نابض بالتفاصيل.',
     swatchesLabel: 'ألوان التمييز',
     swatches: [
       { name: 'ذهبي', hex: '#e8b04b' },
@@ -1085,6 +1395,7 @@ const ar: Copy = {
     templates: ['Cinematic', 'Midnight', 'OLED', 'Glass', 'Compact', 'Showcase', 'Minimal', 'Classic'],
     motionLabel: 'الحركة الافتراضية',
     motionValue: '220 ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    motionCurveAria: 'منحنى تسارع يرتفع سريعًا في البداية ثم يستقر بلطف',
     captureNote: 'لقطة: الإعدادات ← القوالب، أثناء استخدام قالب OLED.'
   },
   roadmap: {

@@ -298,6 +298,21 @@ const ICONS = {
       <path d="M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4v1c0 2-1 3.5-3 4" />
       <path d="M20 7h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4v1c0 2-1 3.5-3 4" />
     </>
+  ),
+  zoomIn: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+      <path d="M8 11h6" />
+      <path d="M11 8v6" />
+    </>
+  ),
+  zoomOut: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+      <path d="M8 11h6" />
+    </>
   )
 } satisfies Record<string, ReactNode>
 

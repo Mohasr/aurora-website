@@ -2,7 +2,7 @@ import { GITHUB_URL } from '../i18n/copy'
 import { useLang } from '../i18n/LanguageContext'
 import { Icon } from './Icon'
 import { Reveal } from './Reveal'
-import { LensRings } from './ui'
+import { BrandMark, LensRings } from './ui'
 
 export function FinalCta() {
   const { t } = useLang()
@@ -17,6 +17,11 @@ export function FinalCta() {
       </div>
       <div className="container final-inner">
         <Reveal>
+          <div className="final-mark">
+            <BrandMark size={60} />
+          </div>
+        </Reveal>
+        <Reveal delay={50}>
           <h2 id="final-title" className="final-title">
             {f.title}
           </h2>

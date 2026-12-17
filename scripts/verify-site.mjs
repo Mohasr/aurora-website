@@ -178,6 +178,38 @@ try {
   const hiddenReveals = await page.evaluate(() => [...document.querySelectorAll('.reveal')].filter((el) => Number(getComputedStyle(el).opacity) < 0.9).length)
   check('scroll reveals are visible after scrolling through', hiddenReveals === 0, `${hiddenReveals} still hidden`)
 
+  // Storytelling blocks: About worlds + Features chapters
+  check('about presents the four workspace worlds', (await page.locator('.world').count()) === 4)
+  check('about local-first card lists three principles', (await page.locator('.local-chips li').count()) === 3)
+  check('about pillar list has three beliefs', (await page.locator('.principle-row').count()) === 3)
+  check('features has four workspace chapters', (await page.locator('.chapter').count()) === 4)
+  check('feature chapters alternate media + copy', (await page.locator('.chapter.is-flipped').count()) === 2)
+  const chapterAudit = await page.evaluate(() =>
+    [...document.querySelectorAll('.chapter')].map((chapter) => {
+      const img = chapter.querySelector('.chapter-shot img')
+      return {
+        id: [...chapter.classList].find((c) => c.startsWith('tone-')) || '',
+        alt: img?.getAttribute('alt') || '',
+        loaded: Boolean(img && img.complete && img.naturalWidth > 0),
+        bullets: chapter.querySelectorAll('.chapter-list li').length,
+        kicker: chapter.querySelector('.chapter-kicker')?.textContent?.replace(/\s+/g, ' ').trim() || ''
+      }
+    })
+  )
+  check(
+    'each chapter pairs a loaded real screenshot with 3 capability bullets',
+    chapterAudit.length === 4 && chapterAudit.every((c) => c.loaded && c.alt.length > 20 && c.bullets === 3),
+    JSON.stringify(chapterAudit.map((c) => `${c.kicker}:${c.bullets}:${c.loaded}`))
+  )
+  check(
+    'chapters carry the four workspace tints',
+    ['tone-games', 'tone-music', 'tone-podcasts', 'tone-books'].every((tone) => chapterAudit.some((c) => c.id === tone)),
+    chapterAudit.map((c) => c.id).join(',')
+  )
+  check('extras row has three system-level cards', (await page.locator('.extras-grid .feature-card').count()) === 3)
+  check('design system: 3 type specimens, 9 swatches, 8 template previews', (await page.locator('.specimen').count()) === 3 && (await page.locator('.swatch').count()) === 9 && (await page.locator('.template-tile').count()) === 8 && (await page.locator('.template-tile.is-current').count()) === 1)
+  check('design system includes motion curve + token', (await page.locator('.motion-graph').count()) === 1 && (await page.locator('.spec-mono').first().innerText()).includes('cubic-bezier'))
+
   // No horizontal overflow on desktop
   check('no horizontal overflow (desktop)', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1))
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -187,15 +219,22 @@ try {
   // Hero stage
   const tabs = page.locator('.stage-tab')
   check('hero stage has 4 workspace tabs', (await tabs.count()) === 4)
+  const stageBoot = await page.evaluate(() => ({
+    rotating: document.querySelector('.stage')?.classList.contains('is-rotating'),
+    ambient: document.querySelectorAll('.stage-ambient-img').length,
+    progress: Boolean(document.querySelector('.stage-tab.is-active .stage-tab-progress'))
+  }))
+  check('stage auto-rotates with ambient backdrop + progress rail', stageBoot.rotating === true && stageBoot.ambient === 4 && stageBoot.progress === true, JSON.stringify(stageBoot))
   await page.getByRole('tab', { name: 'Music' }).click()
   await sleep(500)
   const stageAfterMusic = await page.evaluate(() => {
     const active = document.querySelector('.stage-tab.is-active')
     const img = document.querySelector('.stage-shot.is-active')
-    return { tab: active?.innerText.trim(), src: img?.getAttribute('src') || '', alt: img?.getAttribute('alt') || '', selected: active?.getAttribute('aria-selected') }
+    return { tab: active?.innerText.trim(), src: img?.getAttribute('src') || '', alt: img?.getAttribute('alt') || '', selected: active?.getAttribute('aria-selected'), rotating: document.querySelector('.stage')?.classList.contains('is-rotating') }
   })
   check('stage switches to Music', stageAfterMusic.tab === 'Music' && /music-home/.test(stageAfterMusic.src) && stageAfterMusic.selected === 'true', stageAfterMusic.src)
   check('active stage image has descriptive alt', stageAfterMusic.alt.length > 25)
+  check('manual selection stops auto-rotation', stageAfterMusic.rotating === false)
   await page.getByRole('tab', { name: 'Music' }).focus()
   await page.keyboard.press('ArrowRight')
   await sleep(400)
@@ -204,28 +243,67 @@ try {
 
   // Gallery filters + lightbox
   check('gallery shows 15 screenshots in All', (await page.locator('.shot-card').count()) === 15)
+  check('gallery mosaic features three wide frames', (await page.locator('.shot-card.is-wide').count()) === 3)
   await page.locator('.filter-chip', { hasText: 'Music' }).click()
   await sleep(600)
   check('Music filter shows 3 screenshots', (await page.locator('.shot-card').count()) === 3)
   await page.locator('.shot-card').first().click()
   await page.waitForSelector('.lightbox-dialog')
   await sleep(450)
+  const readCounter = () =>
+    page.evaluate(() => document.querySelector('.lightbox-counter')?.textContent?.replace(/\s+/g, ' ').trim() || '')
   const lb1 = await page.evaluate(() => ({
-    counter: document.querySelector('.lightbox-counter')?.textContent?.trim(),
+    counter: document.querySelector('.lightbox-counter')?.textContent?.replace(/\s+/g, ' ').trim(),
     role: document.querySelector('.lightbox-dialog')?.getAttribute('role'),
     modal: document.querySelector('.lightbox-dialog')?.getAttribute('aria-modal'),
-    bodyOverflow: document.body.style.overflow
+    bodyOverflow: document.body.style.overflow,
+    thumbs: document.querySelectorAll('.lightbox-thumb').length
   }))
-  check('lightbox opens with dialog semantics', lb1.role === 'dialog' && lb1.modal === 'true' && lb1.bodyOverflow === 'hidden', JSON.stringify(lb1))
-  check('lightbox counter starts at 1 / 3', lb1.counter === '1 / 3', lb1.counter)
+  check('lightbox opens with dialog semantics', lb1.role === 'dialog' && lb1.modal === 'true' && lb1.bodyOverflow === 'hidden', JSON.stringify({ role: lb1.role, modal: lb1.modal }))
+  check('lightbox counter starts at 01 / 03', lb1.counter === '01 / 03', lb1.counter)
+  check('lightbox shows a thumbnail for every frame', lb1.thumbs === 3, String(lb1.thumbs))
   await shot(page, 'desktop-lightbox')
+
+  // Zoom in / out
+  await page.locator('.lightbox-tool').click()
+  await sleep(450)
+  const zoomOn = await page.evaluate(() => {
+    const stage = document.querySelector('.lightbox-stage')
+    const img = document.querySelector('.lightbox-img')
+    return {
+      zoomed: stage?.classList.contains('is-zoomed'),
+      pressed: document.querySelector('.lightbox-tool')?.getAttribute('aria-pressed'),
+      scrollable: stage ? stage.scrollWidth > stage.clientWidth + 50 && stage.scrollHeight > stage.clientHeight + 20 : false,
+      imgWidth: img ? Math.round(img.getBoundingClientRect().width) : 0
+    }
+  })
+  check('lightbox zoom enlarges the frame for inspection', zoomOn.zoomed === true && zoomOn.pressed === 'true' && zoomOn.scrollable && zoomOn.imgWidth > 1200, JSON.stringify(zoomOn))
+  await shot(page, 'desktop-lightbox-zoom')
+  await page.keyboard.press('z')
+  await sleep(350)
+  check('Z key toggles zoom back off', await page.evaluate(() => !document.querySelector('.lightbox-stage')?.classList.contains('is-zoomed') && document.querySelector('.lightbox-tool')?.getAttribute('aria-pressed') === 'false'))
+
+  // Zoom is reset when moving to another frame
+  await page.locator('.lightbox-tool').click()
+  await sleep(250)
   await page.keyboard.press('ArrowRight')
-  await sleep(400)
-  check('lightbox ArrowRight advances', (await page.locator('.lightbox-counter').innerText()).trim() === '2 / 3')
+  await sleep(450)
+  check('lightbox ArrowRight advances', (await readCounter()) === '02 / 03', await readCounter())
+  check('navigating to another frame resets zoom', await page.evaluate(() => !document.querySelector('.lightbox-stage')?.classList.contains('is-zoomed')))
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowLeft')
-  await sleep(300)
-  check('lightbox ArrowLeft wraps around', (await page.locator('.lightbox-counter').innerText()).trim() === '3 / 3')
+  await sleep(350)
+  check('lightbox ArrowLeft wraps around', (await readCounter()) === '03 / 03', await readCounter())
+
+  // Thumbnail jump
+  await page.locator('.lightbox-thumb').nth(1).click()
+  await sleep(450)
+  const thumbState = await page.evaluate(() => ({
+    counter: document.querySelector('.lightbox-counter')?.textContent?.replace(/\s+/g, ' ').trim(),
+    current: document.querySelector('.lightbox-thumb[aria-current="true"]')?.getAttribute('aria-label') || '',
+    activeIndex: [...document.querySelectorAll('.lightbox-thumb')].findIndex((b) => b.classList.contains('is-active'))
+  }))
+  check('thumbnail rail jumps straight to a frame', thumbState.counter === '02 / 03' && thumbState.activeIndex === 1 && thumbState.current.includes('Full-screen player'), JSON.stringify(thumbState))
   await page.keyboard.press('Escape')
   await sleep(450)
   check('lightbox closes on Escape', (await page.locator('.lightbox').count()) === 0)
@@ -269,6 +347,20 @@ try {
     )
   }
   await page.locator('.deep-tab', { hasText: 'Monthly Recap' }).click()
+  await sleep(450)
+  check('Rewind counter reads 01 / 05', (await page.locator('.deep-count').innerText()).replace(/\s+/g, ' ').trim() === '01 / 05')
+  await page.locator('.deep-arrow').last().click()
+  await sleep(450)
+  const rewindNext = await page.evaluate(() => ({
+    title: document.querySelector('.deep-detail h3')?.textContent || '',
+    tab: document.querySelector('.deep-tab.is-active')?.innerText.replace(/\s+/g, ' ').trim() || '',
+    kicker: document.querySelector('.deep-detail-kicker')?.textContent || '',
+    count: document.querySelector('.deep-count')?.innerText?.replace(/\s+/g, ' ').trim() || ''
+  }))
+  check('Rewind next arrow advances to Gaming Statistics', rewindNext.title === 'From today to all time.' && rewindNext.tab.includes('Gaming Statistics') && rewindNext.kicker === 'Gaming Statistics' && rewindNext.count === '02 / 05', JSON.stringify(rewindNext))
+  await page.locator('.deep-arrow').first().click()
+  await sleep(400)
+  check('Rewind previous arrow returns to Monthly Recap', (await page.locator('.deep-detail h3').innerText()) === 'Your month, in cinematic form.')
 
   // FAQ accordion
   const faqButtons = page.locator('.faq-q button')
@@ -297,6 +389,11 @@ try {
   const afterNav = await page.evaluate(() => ({ y: window.scrollY, active: document.querySelector('.nav-link.is-active')?.textContent || '', roadmapTop: document.getElementById('roadmap').getBoundingClientRect().top }))
   check('nav link scrolls to section', afterNav.y > 1000 && afterNav.roadmapTop > 0 && afterNav.roadmapTop < 200, JSON.stringify({ y: Math.round(afterNav.y), top: Math.round(afterNav.roadmapTop) }))
   check('scroll-spy marks active link', afterNav.active === 'Roadmap', afterNav.active)
+  const headerProgress = await page.evaluate(() => ({
+    scrolled: document.querySelector('.site-header')?.classList.contains('is-scrolled'),
+    transform: document.querySelector('.scroll-progress')?.style.transform || ''
+  }))
+  check('header shows scroll state + reading progress rail', headerProgress.scrolled === true && /^scaleX\(0\.\d+\)$/.test(headerProgress.transform) && parseFloat(headerProgress.transform.slice(7)) > 0.2, JSON.stringify(headerProgress))
 
   // Language toggle → Arabic / RTL
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -362,6 +459,16 @@ try {
   check('no horizontal overflow (mobile)', m0.overflow, `scrollWidth ${m0.scrollWidth} vs ${m0.innerWidth}`)
   check('mobile stage tabs fit without scrolling', m0.tabsFit)
   check('mobile switches to hamburger nav', m0.desktopNavHidden && m0.menuBtnShown)
+  check(
+    'mobile collapses the mosaic and scrolls gallery filters in one row',
+    await mp.evaluate(() => {
+      const cards = [...document.querySelectorAll('.shot-card')]
+      const a = cards[0]?.getBoundingClientRect().width || 0
+      const b = cards[1]?.getBoundingClientRect().width || 0
+      const filters = document.querySelector('.gallery-filters')
+      return Math.abs(a - b) < 2 && !!filters && getComputedStyle(filters).flexWrap === 'nowrap' && filters.scrollWidth > filters.clientWidth
+    })
+  )
   await shot(mp, 'mobile-hero')
 
   await mp.locator('.menu-btn').click()
@@ -401,6 +508,28 @@ try {
   })
   check('mobile lightbox image fits viewport', mobileLb.fits && !mobileLb.broken, JSON.stringify(mobileLb))
   await shot(mp, 'mobile-lightbox')
+  await mp.locator('.lightbox-tool').click()
+  await sleep(650)
+  const mobileZoom = await mp.evaluate(() => {
+    const stage = document.querySelector('.lightbox-stage')
+    const rect = stage.getBoundingClientRect()
+    const dialog = document.querySelector('.lightbox-dialog').getBoundingClientRect()
+    return {
+      zoomed: stage.classList.contains('is-zoomed'),
+      stageLeft: Math.round(rect.left),
+      stageRight: Math.round(rect.right),
+      dialogLeft: Math.round(dialog.left),
+      innerWidth: window.innerWidth,
+      scrollable: stage.scrollWidth > stage.clientWidth + 200 && stage.scrollHeight > stage.clientHeight + 50,
+      overflow: document.documentElement.scrollWidth <= window.innerWidth + 1
+    }
+  })
+  check(
+    'mobile zoom stays inside the viewport and becomes pannable',
+    mobileZoom.zoomed && mobileZoom.stageLeft >= 0 && mobileZoom.stageRight <= mobileZoom.innerWidth + 1 && mobileZoom.dialogLeft >= 0 && mobileZoom.scrollable && mobileZoom.overflow,
+    JSON.stringify(mobileZoom)
+  )
+  await shot(mp, 'mobile-lightbox-zoom')
   await mp.locator('.lightbox-close').click()
   await sleep(400)
   check('mobile lightbox closes', (await mp.locator('.lightbox').count()) === 0)
@@ -415,6 +544,45 @@ try {
   check('Arabic mobile has no overflow and tabs fit', mAr.dir === 'rtl' && mAr.overflow && mAr.tabsFit, JSON.stringify(mAr))
   await shot(mp, 'mobile-ar-hero')
   await mobile.close()
+
+  /* ------------------------------------------------------------------ *
+   * 3b · Tablet 834x1112 — layout switches cleanly                     *
+   * ------------------------------------------------------------------ */
+  const tablet = await browser.newContext({ viewport: { width: 834, height: 1112 } })
+  const tp = await tablet.newPage()
+  wire(tp, logs)
+  await tp.goto(baseUrl, { waitUntil: 'networkidle' })
+  await sleep(800)
+  const t0 = await tp.evaluate(() => {
+    const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length
+    return {
+      overflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+      chapterCols: cols('.chapter'),
+      galleryCols: cols('.gallery-grid'),
+      extrasCols: cols('.extras-grid'),
+      worldsCols: cols('.worlds'),
+      desktopNav: getComputedStyle(document.querySelector('.desktop-nav')).display,
+      stageWidth: Math.round(document.querySelector('.stage').getBoundingClientRect().width),
+      innerWidth: window.innerWidth
+    }
+  })
+  check(
+    'tablet 834px: no overflow, stacked chapters, 2-col gallery, compact nav',
+    t0.overflow && t0.chapterCols === 1 && t0.galleryCols === 2 && t0.extrasCols === 1 && t0.worldsCols === 2 && t0.desktopNav === 'none' && Math.abs(t0.stageWidth - (t0.innerWidth - 28)) < 40,
+    JSON.stringify(t0)
+  )
+  await shot(tp, 'tablet-hero')
+  await tp.locator('#features .chapters').scrollIntoViewIfNeeded()
+  await sleep(900)
+  const tChapter = await tp.evaluate(() => {
+    const chapter = document.querySelector('.chapter')
+    const copy = chapter.querySelector('.chapter-copy').getBoundingClientRect()
+    const visual = chapter.querySelector('.chapter-visual').getBoundingClientRect()
+    return { stacked: visual.top >= copy.bottom - 2, imgWidth: Math.round(visual.width), chapterWidth: Math.round(chapter.getBoundingClientRect().width) }
+  })
+  check('tablet chapter stacks copy above a full-width screenshot', tChapter.stacked && tChapter.imgWidth > tChapter.chapterWidth * 0.9, JSON.stringify(tChapter))
+  await shot(tp, 'tablet-chapter')
+  await tablet.close()
 
   /* ------------------------------------------------------------------ *
    * 4 · Reduced motion preference                                      *
@@ -432,6 +600,8 @@ try {
   })
   check('reduced motion: content visible without scroll reveals', rm.hidden === 0, `${rm.hidden} hidden`)
   check('reduced motion: ticker + ring animations disabled', rm.ticker === 'none' && rm.rings === 'none', `${rm.ticker}/${rm.rings}`)
+  check('reduced motion: hero stage does not auto-rotate', await rp.evaluate(() => document.querySelector('.stage')?.classList.contains('is-rotating') === false))
+  check('reduced motion: progress rail hidden', await rp.evaluate(() => getComputedStyle(document.querySelector('.stage-tab-progress')).display === 'none'))
   await reduce.close()
 
   /* ------------------------------------------------------------------ *
