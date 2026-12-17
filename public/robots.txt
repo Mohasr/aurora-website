@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mohasr.github.io/aurora-website/sitemap.xml

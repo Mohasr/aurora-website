@@ -1,0 +1,5 @@
+﻿# generated demo environment (never commit - contains local demo profile / media)
+.demo/
+node_modules/
+dist/
+*.local

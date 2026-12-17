@@ -1,0 +1,33 @@
+{
+  "name": "aurora-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Official website for Aurora — one quiet home for your games, music, podcasts and books.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "verify": "node scripts/verify-site.mjs",
+    "demo:assets": "node scripts/prepare-assets.mjs",
+    "demo:seed": "node scripts/seed-demo.mjs",
+    "demo:reset": "node scripts/reset-demo.mjs",
+    "demo:app": "node scripts/demo-app.mjs start",
+    "demo:stop": "node scripts/demo-app.mjs stop",
+    "demo:capture": "node scripts/capture-screenshots.mjs",
+    "demo:og": "node scripts/make-og.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4"
+  }
+}
